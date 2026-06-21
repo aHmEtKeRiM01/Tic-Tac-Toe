@@ -1,0 +1,95 @@
+import os
+import random
+
+def ekrani_temizle():
+    os.system('cls' if os.name == 'nt' else 'clear')
+
+def tahtayi_ciz(tahta):
+    print("\n")
+    print(f"  {tahta[0]} | {tahta[1]} | {tahta[2]} ")
+    print(" ---+---+---")
+    print(f"  {tahta[3]} | {tahta[4]} | {tahta[5]} ")
+    print(" ---+---+---")
+    print(f"  {tahta[6]} | {tahta[7]} | {tahta[8]} ")
+    print("\n")
+
+def kazananı_kontrol_et(tahta, oyuncu):
+    kazanma_durumlari = [
+        [0, 1, 2], [3, 4, 5], [6, 7, 8], # Yataylar
+        [0, 3, 6], [1, 4, 7], [2, 5, 8], # Dikeyler
+        [0, 4, 8], [2, 4, 6]             # Çaprazlar
+    ]
+    for durum in kazanma_durumlari:
+        if tahta[durum[0]] == tahta[durum[1]] == tahta[durum[2]] == oyuncu:
+            return True
+    return False
+
+def tahta_dolu_mu(tahta):
+    return all(hucre in ['X', 'O'] for hucre in tahta)
+
+def xox_oyunu():
+    tahta = [str(i+1) for i in range(9)]
+    oyuncu = 'X'  # Sen 'X' olacaksın
+    bot = 'O'     # Yapay zeka 'O' olacak
+    
+    ekrani_temizle()
+    print("=== XOX OYUNUNA HOŞ GELDİN BOSS! ===")
+    print("1-9 arasındaki sayıları seçerek hamleni yap.")
+    
+    while True:
+        tahtayi_ciz(tahta)
+        
+        # Oyuncu Hamlesi
+        if oyuncu == 'X':
+            try:
+                hamle = int(input("Senin Hamlen (1-9): ")) - 1
+                if hamle < 0 or hamle > 8 or tahta[hamle] in ['X', 'O']:
+                    print("Geçersiz hamle! Lütfen boş bir yer seç.")
+                    continue
+                tahta[hamle] = 'X'
+                
+                if kazananı_kontrol_et(tahta, 'X'):
+                    ekrani_temizle()
+                    tahtayi_ciz(tahta)
+                    print("Tebrikler Boss! Kazandın! 🎉")
+                    break
+                oyuncu = 'O'
+            except ValueError:
+                print("Lütfen geçerli bir sayı gir.")
+                continue
+        
+        # Bot Hamlesi (Yapay Zeka)
+        else:
+            print("Gemo (Bot) düşünüyor...")
+            bos_yerler = [i for i, hucre in enumerate(tahta) if hucre not in ['X', 'O']]
+            
+            # Basit bir zeka: Eğer bot kazanabiliyorsa kazanır, yoksa rastgele oynar
+            hamle_yapildi = False
+            for hamle in bos_yerler:
+                kopya_tahta = tahta.copy()
+                kopya_tahta[hamle] = 'O'
+                if kazananı_kontrol_et(kopya_tahta, 'O'):
+                    tahta[hamle] = 'O'
+                    hamle_yapildi = True
+                    break
+            
+            if not hamle_yapildi:
+                hamle = random.choice(bos_yerler)
+                tahta[hamle] = 'O'
+                
+            if kazananı_kontrol_et(tahta, 'O'):
+                ekrani_temizle()
+                tahtayi_ciz(tahta)
+                print("Gemo kazandı! Bir dahaki sefere, Boss. 😉")
+                break
+            oyuncu = 'X'
+            ekrani_temizle()
+            
+        if tahta_dolu_mu(tahta):
+            ekrani_temizle()
+            tahtayi_ciz(tahta)
+            print("Berabere! Güzel mücadeleydi. 🤝")
+            break
+
+if __name__ == "__main__":
+    xox_oyunu()
